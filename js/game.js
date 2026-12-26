@@ -36,7 +36,7 @@ function gen(l){
   if(ok)return t}
 }
 const sum=t=>op(t)==='×'?t[1]*t[2]:op(t)?t[1]/t[2]:t.reduce((a,b)=>a+b,0),text=t=>op(t)?`${t[1]} ${t[0]} ${t[2]}`:t.map((v,i)=>i?(v<0?' − ':' + ')+Math.abs(v):v).join('');
-function makeSet(l){const D=dan(l);if(D&&D.d)return[1,2,3,4,5,6,7,8,9,R(2,9)].map(i=>kq(D.op,D.d,i));const o=[],seen=new Set;for(let g=0;o.length<save.n&&g<900;g++){const t=gen(l),k=text(t);if(!seen.has(k)||g>400){seen.add(k);o.push(t)}}return o}
+function makeSet(l){const D=dan(l);if(D&&D.d)return[1,2,3,4,5,6,7,8,9,R(2,8)].map(i=>kq(D.op,D.d,i));const o=[],seen=new Set;for(let g=0;o.length<save.n&&g<900;g++){const t=gen(l),k=text(t);if(!seen.has(k)||g>400){seen.add(k);o.push(t)}}return o}
 // 花だんの20マス: 1=はじめ 2=たした 3=いなくなった
 function steps(t){const s=Array(20).fill(0),out=[];t.forEach((v,i)=>{
  if(!i)s.fill(1,0,v);else if(v>0){let n=v;for(let k=0;k<20&&n;k++)if(s[k]===0||s[k]===3){s[k]=2;n--}}
@@ -148,7 +148,7 @@ function loop(ms){const raw=ms-last,dt=Math.min(.1,raw/1000||0);last=ms;
  step(dt);V.draw();if(V.cut){V.cut=false;tune.cut();hid=5}requestAnimationFrame(loop)}
 (async()=>{const low=wasLow||(navigator.hardwareConcurrency||4)<=2&&!/iP(hone|ad)|Macintosh/.test(navigator.userAgent);
  try{if(!window.THREE||!window.HA||window.__flat)throw Error('no 3d');await View3D.load($('cv'),low);V=View3D}
- catch(e){console.warn('3Dなしで動かします:',e.message);const o=$('cv'),c=o.cloneNode();o.replaceWith(c);await new Promise(r=>{const s=document.createElement('script');s.src='js/flat.js?v=89148f97';s.onload=r;s.onerror=r;document.head.append(s)});V=ViewFlat;await V.load()}
+ catch(e){console.warn('3Dなしで動かします:',e.message);const o=$('cv'),c=o.cloneNode();o.replaceWith(c);await new Promise(r=>{const s=document.createElement('script');s.src='js/flat.js?v=dd6ca3e7';s.onload=r;s.onerror=r;document.head.append(s)});V=ViewFlat;await V.load()}
  now=V.time();ro.observe($('app'));ro.observe($('field'));HA_LOAD.finish();const hot=window.claude?.hot;hot?.ready?hot.ready(boot):boot(hot?.data);$('load').classList.add('gone');setTimeout(()=>$('load').remove(),1300);
  window.__ready=true;if(window.__manual)window.__step=(dt,n=1,draw=true)=>{for(let i=0;i<n;i++)step(dt);if(draw)V.draw()};else requestAnimationFrame(t=>{last=t;loop(t)})})();
 }
