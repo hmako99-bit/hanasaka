@@ -50,7 +50,7 @@ const rainSec=()=>save.sec+(S.qs[S.i].length>2?4:0);
 const timing=()=>save.timer&&S.miss===0&&!S.hinted;
 const bonusAt=t=>timing()?Math.ceil(BONUS*cl(1-t/(rainSec()*2))):0;
 let shown='',now=0;
-function tick(){if(!S.on||S.done||busy)return;const t=now-qStart,b=bonusAt(t),on=b>0;
+function tick(){if(!S.on||S.done||busy)return;const t=Math.max(0,now-qStart),b=bonusAt(t),on=b>0;
  $('bar').firstChild.style.transform=`scaleX(${on?cl(1-t/(rainSec()*2)):0})`;
  const k=[Math.floor(t),b].join();if(k===shown)return;shown=k;
  $('sec').textContent=Math.floor(t)+'びょう';$('bon').textContent=on?'+'+b:'ゆっくりOK';$('bar').classList.toggle('rb',t<=rainSec());$('time').classList.toggle('off',!on)}
@@ -132,7 +132,7 @@ function loop(ms){const raw=ms-last,dt=Math.min(.1,raw/1000||0);last=ms;
  step(dt);V.draw();requestAnimationFrame(loop)}
 (async()=>{const low=wasLow||(navigator.hardwareConcurrency||4)<=2&&!/iP(hone|ad)|Macintosh/.test(navigator.userAgent);
  try{if(!window.THREE||!window.HA||window.__flat)throw Error('no 3d');await View3D.load($('cv'),low);V=View3D}
- catch(e){console.warn('3Dなしで動かします:',e.message);const o=$('cv'),c=o.cloneNode();o.replaceWith(c);await new Promise(r=>{const s=document.createElement('script');s.src='js/flat.js?v=82682cba';s.onload=r;s.onerror=r;document.head.append(s)});V=ViewFlat;await V.load()}
+ catch(e){console.warn('3Dなしで動かします:',e.message);const o=$('cv'),c=o.cloneNode();o.replaceWith(c);await new Promise(r=>{const s=document.createElement('script');s.src='js/flat.js?v=060fe3a0';s.onload=r;s.onerror=r;document.head.append(s)});V=ViewFlat;await V.load()}
  now=V.time();ro.observe($('app'));ro.observe($('field'));HA_LOAD.finish();const hot=window.claude?.hot;hot?.ready?hot.ready(boot):boot(hot?.data);$('load').classList.add('gone');setTimeout(()=>$('load').remove(),1300);
  window.__ready=true;if(window.__manual)window.__step=(dt,n=1,draw=true)=>{for(let i=0;i<n;i++)step(dt);if(draw)V.draw()};else requestAnimationFrame(t=>{last=t;loop(t)})})();
 }
