@@ -16,22 +16,26 @@ const eyeMat=()=>W.mat({fdecl:'varying vec3 vL;uniform vec3 uIris;uniform float 
   s.emis+=skyCol(reflect(-V,s.n))*(.035+.30*pow(1.-max(dot(s.n,V),0.),3.));`});
 // 足もとの やわらかい影（草の上でも 地面に立って見えるように）
 let blobM;const blob=()=>{blobM??=new T.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4,vertexShader:'varying vec2 u;void main(){u=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 u;void main(){float r=length(u);gl_FragColor=vec4(.055,.040,.105,smoothstep(1.,.15,r)*.62);}'});const m=new T.Mesh(new T.PlaneGeometry(2,2).rotateX(-Math.PI/2),blobM);m.renderOrder=2.2;m.userData.blob=1;return m};
-W.PAL=['usagi','risu','kuma','kaeru','kitsune'];
+W.PAL=['usagi','risu','kuma','kaeru','kitsune','neko','inu','tanuki','panda','hitsuji'];
+// あとから来た友達は もとの形(js/fallback.js)を持たないので、読めないときは にた子の形で出る
+const ALT={neko:'kitsune',inu:'kuma',tanuki:'kuma',panda:'kuma',hitsuji:'usagi'};
 const m4=new T.Matrix4(),q4=new T.Quaternion(),e3=new T.Euler();
 const about=(M,x,y,z,rx,ry,rz,sx=1,sy=1,sz=1)=>{M.makeTranslation(x,y,z).multiply(m4.makeRotationFromEuler(e3.set(rx,ry,rz,'YXZ'))).multiply(m4.makeScale(sx,sy,sz)).multiply(m4.makeTranslation(-x,-y,-z));return M};
 
 // 正解のときの しぐさ。ear=耳の付け根[x,y] er=耳の[前後,左右,速さ] tail=しっぽの[上下,左右,寄せ,速さ] z=ねむる姿のしっぽ[軸x,軸y,軸z,角度]
 const GEST={usagi:{ear:[.13,1.24],er:[.20,.17,11],tail:[.22,.30,0,17],z:[0,1,0,.30]},risu:{ear:[.20,1.22],er:[.14,.22,15],tail:[.13,.26,0,8.5],z:[.92,0,-.39,.34]},kuma:{ear:[.24,1.20],er:[.10,.26,12],tail:[.10,.50,0,15],z:[0,1,0,.40]},
- kaeru:{},kitsune:{ear:[.20,1.22],er:[.16,.20,10],tail:[.08,.28,.20,8],z:[-.47,0,-.88,.36]}},ZAX=v3(.947,.124,.295).normalize(),ax=v3(0,1,0),mr=new T.Matrix4(),mt=new T.Matrix4();
+ kaeru:{},kitsune:{ear:[.20,1.22],er:[.16,.20,10],tail:[.08,.28,.20,8],z:[-.47,0,-.88,.36]},
+ neko:{ear:[.20,1.20],er:[.16,.20,12],tail:[.10,.34,0,7],z:[-.47,0,-.88,.30]},inu:{ear:[.27,1.21],er:[.10,.30,11],tail:[.10,.42,0,16],z:[0,1,0,.30]},tanuki:{ear:[.23,1.17],er:[.12,.22,12],tail:[.08,.26,.12,9],z:[-.47,0,-.88,.30]},
+ panda:{ear:[.26,1.21],er:[.10,.26,12],tail:[.10,.50,0,15],z:[0,1,0,.40]},hitsuji:{ear:[.33,1.04],er:[.12,.32,10],tail:[.10,.50,0,15],z:[0,1,0,.40]}},ZAX=v3(.947,.124,.295).normalize(),ax=v3(0,1,0),mr=new T.Matrix4(),mt=new T.Matrix4();
 const spin=(M,p,a,r)=>M.makeTranslation(p.x,p.y,p.z).multiply(mr.makeRotationAxis(a,r)).multiply(mt.makeTranslation(-p.x,-p.y,-p.z));
 // 耳の骨は左右で1本なので、右耳の重みを あいている1番へ移して べつべつに動かす（頭のてっぺんは頭の骨へ）
 const splitEars=g=>{if(g.userData.ears)return g;g.userData.ears=1;const b=g.attributes.bone,p=g.attributes.position;for(let i=0;i<b.count;i++){const w=b.getZ(i);b.setX(i,0);if(!w)continue;const x=p.getX(i),e=w*W.sm(.03,.10,Math.abs(x));b.setY(i,Math.min(1,b.getY(i)+w-e));b.setX(i,x<0?e:0);b.setZ(i,x<0?0:e)}b.needsUpdate=true;return g};
 
 class Animal{
  constructor(k,seed=0){this.k=k;this.seed=seed;this.g=new T.Group();this.up=true;this.joy=0;this.pop=9;this.look=0;this.ch=0;this.cd=0;this.ct=0;this.ca=1;this.G=GEST[k];
-  const G=W.model&&W.model(k),Gz=W.model&&W.model(k+'_z'),g=G?G.Awake.geo:W.geo(k),z=Gz?Gz.Asleep.geo:W.geo(k+'_z');this.mat=skin({fuzz:k==='kaeru'?.35:1});this.matz=skin({fuzz:k==='kaeru'?.35:1});
+  const G=W.model&&W.model(k),Gz=W.model&&W.model(k+'_z'),g=G?G.Awake.geo:W.geo(ALT[k]||k),z=Gz?Gz.Asleep.geo:W.geo((ALT[k]||k)+'_z');this.mat=skin({fuzz:k==='kaeru'?.35:1});this.matz=skin({fuzz:k==='kaeru'?.35:1});
   if(this.G.ear)splitEars(g);const zj=Gz&&Gz.Asleep.j;this.zj=this.G.ear&&zj&&zj[3]&&zj[4]?zj:null;this.a=new T.Mesh(g,this.mat);this.z=new T.Mesh(z,this.matz);this.B=this.mat.uniforms.uB.value;this.Bz=this.matz.uniforms.uB.value;
-  this.eye=G?[G.Eye_L.t.x,G.Eye_L.t.y,G.Eye_L.t.z,G.Eye_L.s.x]:HA.mesh[k].eye;const em=eyeMat();if(k==='kaeru'){em.uniforms.uIris.value.set(.75,.42,.05);em.uniforms.uIr.value=1}
+  this.eye=G?[G.Eye_L.t.x,G.Eye_L.t.y,G.Eye_L.t.z,G.Eye_L.s.x]:HA.mesh[ALT[k]||k].eye;const em=eyeMat();if(k==='kaeru'){em.uniforms.uIris.value.set(.75,.42,.05);em.uniforms.uIr.value=1}
   this.eyes=[-1,1].map(s=>{const m=new T.Mesh(SPH,em);m.matrixAutoUpdate=false;return m});
   this.g.add(this.a,this.z,...this.eyes);for(const m of[this.a,this.z])W.shadowOf(m);this.a.layers.enable(1);this.z.layers.enable(1);this.eyes.forEach(m=>m.layers.enable(1));this.bl=blob();this.g.add(this.bl);W.scene.add(this.g)}
  set(x,y,z,ry,s){this.x=x;this.y=y;this.zz=z;this.ry=ry;this.s=s;return this}

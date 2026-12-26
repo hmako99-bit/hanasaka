@@ -5,7 +5,9 @@ const V=window.View3D={};let jobs=[],now=0;const later=(s,fn)=>jobs.push({t:now+
 const st={mode:'title',day:.5,dayG:.5,dayR:.35,sk:.9,skG:.9,skR:.5,pet:.35,petG:.35,wake:0,wakeG:0,mist:0,mistG:0,mistR:2.5,cb:null,gust:0};V.st=st;
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let toki,friend=null,mates=[],flock=[],vis={x:0,y:0,w:1,h:1},full={w:1,h:1};
-const HOME=v3(-3.9,0,-4.1),FR=[3.7,-4.5,-.28],MATE=[[-6.9,-5.4,.45,.95],[.7,-5.7,-.1,.92],[7.2,-5.0,-.5,.95],[-1.5,-5.9,.15,.9],[-8.6,-3.2,.7,1.]];
+const HOME=v3(-3.9,0,-4.1),FR=[3.7,-4.5,-.28],MATE=[[-6.9,-5.4,.45,.95],[.7,-5.7,-.1,.92],[7.2,-5.0,-.5,.95],[-1.5,-5.9,.15,.9],[-8.6,-3.2,.7,1.],[9.0,-3.4,-.7,.98],[-4.9,-7.6,.35,.95]];
+// 会った友達が 場所より多いときは、毎回ちがう顔ぶれを えらぶ
+const some=(a,n)=>{a=[...a];while(a.length>n)a.splice(Math.random()*a.length|0,1);return a};
 V.load=async function(canvas,low){
  sm=W.sm;cl=W.cl;mix=W.mix;const L=window.HA_LOAD;W.low=low;W.init(canvas);W.makeNoise();await L.all(W);await L.breath(.05);const[hana,ha,sugi,kumo]=await Promise.all([W.tex('hana'),W.tex('ha'),W.tex('sugi'),W.tex('kumo',{repeat:false,mip:false})]);await L.breath(.12);W.tx={hana,ha,sugi};U.uCloud.value=kumo;
  W.buildLand();await L.breath(.3);await W.buildFlora(low,k=>L.breath(.3+.4*k));toki=V.toki=new W.Toki();HOME.y=W.hAt(HOME.x,HOME.z);toki.pos.copy(HOME);toki.home.copy(HOME);
@@ -34,12 +36,12 @@ function aim(){if(V.freeCam){V.freeCam(W.cam);return}const c=W.cam,b=cam.v;c.fov
 const drop=a=>{W.scene.remove(a.g);for(const m of[a.a,a.z])if(m.userData.proxy)W.shScene.remove(m.userData.proxy)};
 function clearCast(){if(friend)drop(friend);mates.forEach(drop);friend=null;mates=[]}
 const stand=(a,[x,z,ry,s=1])=>a.set(x,W.hAt(x,z)-.02,z,ry+(a.k==='risu'?(x>0?-.75:.75):0),s*1.02);
-function veil(cb){if(calm){cb();return}st.mistG=1;st.mistR=3.2;st.cb=cb}
-V.title=()=>{jobs=[];const go=()=>{st.mode='title';clearCast();clearBed();W.lifeReset(true);Object.assign(st,{wk:0,fr:0,day:.50,dayG:.50,sk:.97,skG:.97,pet:.42,petG:.42,wake:0,wakeG:0});flock.forEach(k=>k.g.visible=false);toki.reset();toki.pos.set(-1.1,W.hAt(-1.1,-4.2),-4.2);toki.home.copy(toki.pos);toki.homeYaw=toki.yaw=.75;toki.fly=0;toki.fold=1;(V.met||[]).slice(0,3).forEach((k,i)=>{const a=new W.Animal(W.PAL[k],k*1.7);mates.push(stand(a,[[-3.6,-3.4,.35],[1.7,-5.0,-.25],[-6.2,-5.4,.5]][i]))});snapCam()};
+function veil(cb){if(calm){cb();V.cut=true;return}st.mistG=1;st.mistR=3.2;st.cb=cb}
+V.title=()=>{jobs=[];const go=()=>{st.mode='title';clearCast();clearBed();W.lifeReset(true);Object.assign(st,{wk:0,fr:0,day:.50,dayG:.50,sk:.97,skG:.97,pet:.42,petG:.42,wake:0,wakeG:0});flock.forEach(k=>k.g.visible=false);toki.reset();toki.pos.set(-1.1,W.hAt(-1.1,-4.2),-4.2);toki.home.copy(toki.pos);toki.homeYaw=toki.yaw=.75;toki.fly=0;toki.fold=1;some(V.met||[],3).forEach((k,i)=>{const a=new W.Animal(W.PAL[k],k*1.7);mates.push(stand(a,[[-3.6,-3.4,.35],[1.7,-5.0,-.25],[-6.2,-5.4,.5]][i]))});snapCam()};
  if(st.mode==='title'&&!toki.g.visible)go();else if(now<21)go();else veil(go)};
 V.round=({met,friend:f,restore})=>{jobs=[];const go=()=>{st.mode='play';clearCast();clearBed();W.lifeReset(false);const pr=restore?restore.p:0;Object.assign(st,{wk:0,fr:0,day:pr*.72,dayG:pr*.72,sk:pr*.30,skG:pr*.30,pet:pr*.10,petG:pr*.10,wake:0,wakeG:0,dayR:.35,skR:.5});if(restore&&restore.life)W.lifeSet(restore.life);
   flock.forEach(k=>k.g.visible=false);toki.reset();toki.fly=0;toki.fold=1;toki.home.copy(HOME);toki.pos.copy(HOME);toki.homeYaw=.62;toki.yaw=.62;
-  friend=stand(new W.Animal(W.PAL[f],f*1.7+.3),[FR[0],FR[1],FR[2],1.3]);friend.up=false;met.filter(k=>k!==f).forEach((k,i)=>{const a=stand(new W.Animal(W.PAL[k],k*1.7),MATE[i]);a.up=false;mates.push(a)});snapCam()};
+  friend=stand(new W.Animal(W.PAL[f],f*1.7+.3),[FR[0],FR[1],FR[2],1.3]);friend.up=false;some(met.filter(k=>k!==f),MATE.length).forEach((k,i)=>{const a=stand(new W.Animal(W.PAL[k],k*1.7),MATE[i]);a.up=false;mates.push(a)});snapCam()};
  if(restore||!cam.on)go();else veil(go)};
 V.progress=(i,n,streak)=>{st.dayG=i/n*.72;st.skG=i/n*.30;st.petG=i/n*.10;mates.forEach((a,k)=>{if(i>k)a.wake()})};
 // ---- 花だん ----
@@ -48,10 +50,10 @@ const slotY=i=>{const[x,,z]=W.slot(i);return W.hAt(x,z)};let bed=null,hint=null;
 let gone=null;function release(){const A=W.bed.f.userData.A;let any=false;for(let i=0;i<20;i++)if(A[i*4]>.3){any=true;const[x,,z]=W.slot(i),c=A[i*4+2]>.5;W.puff(x,W.hAt(x,z)+.75,z,6,1.5,c?[1,.80,.30]:[1,.55,.70],.13,1.5)}const B=any&&A.slice();clearBed();if(B){A.set(B);gone={t:now,B}}}V.release=release;
 function clearBed(){gone=null;bed=null;hint=null;const b=W.bed;for(const k of['f','s','r'])b[k].userData.A.fill(0);b.flush();for(let i=0;i<W.bfN;i++)W.bfA[i*4+3]=0;W.bfU()}
 V.clearBed=clearBed;V.tokiPos=()=>toki.pos;
-V.hint=f=>{clearBed();hint={f,t:now,c:Array(20).fill(0),ct:Array(20).fill(0)}};
+V.hint=(f,d=1.3)=>{clearBed();hint={f,d,t:now,c:Array(20).fill(0),ct:Array(20).fill(0)}};
 const back=(t,o=1.9)=>t<=0?0:t>=1?1:1+(o+1)*(t-1)**3+o*(t-1)**2;
 function updBed(dt){const b=W.bed;
- if(hint){const k=Math.min(hint.f.length-1,Math.floor((now-hint.t)/1.3));hint.f[k].forEach((v,i)=>{if(hint.c[i]!==v){hint.c[i]=v;hint.ct[i]=now+(i%10)*.03}const g=back((now-hint.ct[i])/.35);const A=b.s.userData.A,Q=b.r.userData.A,o=i*4;A[o]=(v===1||v===2)?Math.max(0,g):0;A[o+1]=.02*Math.sin(now*2.4+i);A[o+2]=v===2?1:0;Q[o]=v===3?Math.max(0,g):0})}
+ if(hint){const k=Math.min(hint.f.length-1,Math.floor((now-hint.t)/hint.d));hint.f[k].forEach((v,i)=>{if(hint.c[i]!==v){hint.c[i]=v;hint.ct[i]=now+(i%10)*.03}const g=back((now-hint.ct[i])/.35);const A=b.s.userData.A,Q=b.r.userData.A,o=i*4;A[o]=(v===1||v===2)?Math.max(0,g):0;A[o+1]=.02*Math.sin(now*2.4+i);A[o+2]=v===2?1:0;Q[o]=v===3?Math.max(0,g):0})}
  if(bed){for(let i=0;i<20;i++){const q=bed[i],[x,,z]=W.slot(i),y=slotY(i);const A=W.bfA,B=W.bfB,o=i*4;let bf=false;
    if(q){if(q.fly!==undefined){const born=cl((now-bed.t0)/.25);if(now<q.fly){bf=true;A[o]=x;A[o+1]=y+.20+.05*Math.sin(now*3+i);A[o+2]=z;A[o+3]=.92*back(born);B[o]=.35*Math.sin(i*2.3)+Math.sin(now*.9+i)*.15;B[o+1]=.35+.55*Math.sin(now*4.2+i*1.3);B[o+2]=-.35;B[o+3]=.2}
      else if(q.out){const k=now-q.fly;if(k<3.2){bf=true;const a=i*1.7;A[o]=x+k*(1.4+.5*Math.sin(a))*(i%2?1:-1)*.9+Math.sin(k*3+a)*.35;A[o+1]=y+.3+k*1.35+Math.sin(k*7+a)*.16;A[o+2]=z-k*2.7-Math.cos(k*2.3+a)*.3;A[o+3]=.92*(1-W.sm(2.4,3.2,k));B[o]=Math.sin(k*2.1+a)*.7+(i%2?-.5:.5);B[o+1]=.25+.95*Math.sin(now*19+i*2);B[o+2]=-.5;B[o+3]=.2}}}
@@ -110,7 +112,7 @@ function mkBow(){const g=new T.RingGeometry(1,1.16,96,1,0,Math.PI);const m=new T
 V.frame=(dt)=>{now+=dt;U.uTime.value=now;const due=jobs.filter(j=>j.t<=now);if(due.length){jobs=jobs.filter(j=>j.t>now);due.forEach(j=>j.fn())}
  const ap=(k,g,r)=>{const d=st[g]-st[k];st[k]+=Math.sign(d)*Math.min(Math.abs(d),dt*r*(.25+Math.min(1,Math.abs(d)*3)))};ap('day','dayG',st.dayR);ap('sk','skG',st.skR);ap('pet','petG',.35);if(st.wk){const q=now-st.wk;st.wake=q<0?0:q<1.0?.62*sm(0,.8,q):q<1.35?.62:Math.min(1,.62+.38*sm(1.35,1.9,q))}else st.wake=0;
  const fr=st.fr?(now-st.fr)/4.6:0;W.SAKURA.f.value=fr<1?fr*(1.6-.6*fr):fr>0?1:0;if(fr>=1){st.sk=st.skG=1}
- if(st.mist!==st.mistG){const d=st.mistG-st.mist;st.mist+=Math.sign(d)*Math.min(Math.abs(d),dt*st.mistR);if(st.mist>=1&&st.cb){const f=st.cb;st.cb=null;f();st.mistG=0;st.mistR=.85}}
+ if(st.mist!==st.mistG){const d=st.mistG-st.mist;st.mist+=Math.sign(d)*Math.min(Math.abs(d),dt*st.mistR);if(st.mist>=1&&st.cb){const f=st.cb;st.cb=null;f();V.cut=true;st.mistG=0;st.mistR=.85}}
  st.gust*=Math.exp(-dt*.9);st.gs=(st.gs||0)+(st.gust-(st.gs||0))*(1-Math.exp(-dt*3.2));W.setDay(st.day);U.uWind.value.z=.75+.18*Math.sin(now*.31)+st.gs*1.05;W.SAKURA.k.value=st.sk;W.uPetal.value=st.pet;W.uPk.value=W.sm(.55,1,Math.max(st.sk,W.SAKURA.f.value));const f=W.P.fin.uniforms;const m=st.mist;f.mist.value=m*m*(3-2*m);f.mistC.value.copy(U.uFog.value).lerp(U.uFogSun.value,.45).multiplyScalar(1.12);f.sat.value=mix(1.26,1.20,st.day);
  const w=st.wake,F=W.face;const wt=st.wk?now-st.wk:0,bl=wt>2.2?((wt-2.4)%3.7):9,b=bl<.24&&bl>0?Math.abs(bl/.12-1):1,op=W.sm(.05,1,w)*b;F.lids.forEach(o=>{o.visible=op<.12});F.eyes.forEach(o=>{o.visible=op>=.12;o.scale.set(1,Math.max(.1,op),1)});F.brow.forEach((o,i)=>{o.position.y=.27*Math.max(.12,op)+.055+.05*w;o.rotation.z=(i?-1:1)*.10*w});F.mouth.scale.set(1+w*.45,1+w*.35,1);F.open.scale.set(1,Math.max(.01,W.sm(.7,1,w)),1);F.open.visible=w>.7;W.SAKURA.wake.value=w;
  if(!bow)mkBow();const bt=now-(st.bow??-99);bow.visible=bt<7;U.uBow.value=W.sm(0,.9,bt)*W.sm(7,4.6,bt);bow.material.uniforms.uA.value=.42*W.sm(0,.7,bt)*W.sm(7,4.2,bt);bow.material.uniforms.uG.value=cl(bt/1.5)*1.2;

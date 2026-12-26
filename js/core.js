@@ -171,23 +171,24 @@ W.buildPost=function(){
   c=tone(c);c=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));c+=(h(gl_FragCoord.xy+fract(time)*61.)-.5)/255.;gl_FragColor=vec4(c,1.);}`,
   {t:u(null),b:u(null),g:u(null),time:U.uTime,mist:u(0),bl:u(.50),sat:u(1.08),expo:u(.98),mistC:u(v3(.8,.82,.9)),lift:u(v3(.0,.0,.004)),gain:u(v3(1.04,1.02,1)),asp:u(new T.Vector2(1,1))});
 };
-W.resize=function(w,h,scale){W.fresh=true;W.w=w;W.h=h;W.scale=scale;const r=W.r;r.setPixelRatio(1);r.setSize(Math.round(w*scale),Math.round(h*scale),false);const pw=r.domElement.width,ph=r.domElement.height;
+// 大きさも重さの段も同じなら 作り直さない（作り直すと画面がいったん消える）
+W.resize=function(w,h,scale){const key=[Math.round(w*scale),Math.round(h*scale),W.samples,W.tier,!!W.eco].join();W.w=w;W.h=h;W.scale=scale;if(key===W.rkey)return;W.rkey=key;W.fresh=true;const r=W.r;r.setPixelRatio(1);r.setSize(Math.round(w*scale),Math.round(h*scale),false);const pw=r.domElement.width,ph=r.domElement.height;
  for(const k of['main','refl','rays'])W[k]?.dispose();W.bl?.forEach(b=>{b.a.dispose();b.b.dispose()});
- W.main=rt(pw,ph,{depthBuffer:true,samples:W.samples??4});W.refl=rt(pw>>1,ph>>1,{depthBuffer:true});W.rays=rt(pw>>2,ph>>2);
+ W.main=rt(pw,ph,{depthBuffer:true,samples:W.samples??4});W.refl=rt(pw>>(W.eco?2:1),ph>>(W.eco?2:1),{depthBuffer:true});W.rays=rt(pw>>2,ph>>2);
  W.bl=[];const lq=W.tier===0;let a=pw>>(lq?2:1),b=ph>>(lq?2:1);for(let i=0;i<(lq?3:5);i++){W.bl.push({a:rt(Math.max(a,2),Math.max(b,2)),b:rt(Math.max(a,2),Math.max(b,2))});a>>=1;b>>=1}
  U.uRes.value.set(pw,ph);const as=pw/ph;W.P.fin.uniforms.asp.value.set(as>1?1.25:as*1.25,as>1?1.25/as*1.2:1.25)};
 const refM=new T.Matrix4(),flipX=new T.Matrix4().makeScale(-1,1,1),tmp=v3(),tm=new T.Matrix4();
 W.render=function(target=null){
  const r=W.r,c=W.cam;r.info.reset();W.scene.updateMatrixWorld();c.updateMatrixWorld();
- // 影と水鏡は、重い端末では1コマおきに交代で描く（W.eco）
- const fr=W.fr=(W.fr||0)+1,all=!W.eco||W.fresh||target;W.fresh=false;const doS=all||fr%2===0,doR=all||fr%2===1;
+ // 重い端末では 影だけ1コマおきに描く（W.eco）。水鏡は毎コマ描かないと 水面がちらつくので、小さく描いて軽くする
+ const fr=W.fr=(W.fr||0)+1,all=!W.eco||W.fresh||target;W.fresh=false;const doS=all||fr%2===0;
  if(doS){const ct=W.shCenter||v3(0,0,-11);W.lcam.position.copy(ct).addScaledVector(W.light,60);W.lcam.up.set(0,1,0);W.lcam.lookAt(ct);W.lcam.updateMatrixWorld();
  const tx=60/W.shS;tm.copy(W.lcam.matrixWorld).invert();tmp.set(0,0,0).applyMatrix4(tm);const dx=tmp.x-Math.round(tmp.x/tx)*tx,dy=tmp.y-Math.round(tmp.y/tx)*tx;W.lcam.translateX(dx);W.lcam.translateY(dy);W.lcam.updateMatrixWorld();
  U.uShadowM.value.multiplyMatrices(W.lcam.projectionMatrix,W.lcam.matrixWorldInverse);
  for(const p of W.shScene.children){p.visible=p.userData.src.visible&&(!p.userData.src.parent||p.userData.src.parent.visible);p.matrixWorld.copy(p.userData.src.matrixWorld)}
  const st=U.uShadow.value;U.uShadow.value=W.dummyShadow||(W.dummyShadow=mkDummy());r.setRenderTarget(W.sh);r.clear(true,true,false);r.render(W.shScene,W.lcam);U.uShadow.value=st}
  // 水鏡
- if(W.waterOn!==false&&doR){const y=W.WATER;refM.set(1,0,0,0, 0,-1,0,2*y, 0,0,1,0, 0,0,0,1);W.rcam.matrixWorld.multiplyMatrices(refM,c.matrixWorld);W.rcam.matrixWorldInverse.copy(W.rcam.matrixWorld).invert();W.rcam.projectionMatrix.multiplyMatrices(flipX,c.projectionMatrix);W.rcam.projectionMatrixInverse.copy(W.rcam.projectionMatrix).invert();
+ if(W.waterOn!==false){const y=W.WATER;refM.set(1,0,0,0, 0,-1,0,2*y, 0,0,1,0, 0,0,0,1);W.rcam.matrixWorld.multiplyMatrices(refM,c.matrixWorld);W.rcam.matrixWorldInverse.copy(W.rcam.matrixWorld).invert();W.rcam.projectionMatrix.multiplyMatrices(flipX,c.projectionMatrix);W.rcam.projectionMatrixInverse.copy(W.rcam.projectionMatrix).invert();
  U.uClipY.value=y-.02;if(W.water)W.water.material.uniforms.uRefl.value=null;r.setRenderTarget(W.refl);r.clear(true,true,false);r.render(W.scene,W.rcam);U.uClipY.value=-1e3;if(W.water)W.water.material.uniforms.uRefl.value=W.refl.texture;}
  // 本番
  r.setRenderTarget(W.main);r.clear(true,true,false);r.render(W.scene,c);W.stats={tri:r.info.render.triangles,calls:r.info.render.calls};

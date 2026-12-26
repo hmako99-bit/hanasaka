@@ -23,19 +23,22 @@ const slot=i=>{const s=sp(),r=i/10|0,k=i%10;return{x:W/2+(k-4.5)*s+(k>4?.2:-.2)*
 let bright=0,rain=-1,bird={t:-9,tx:.5,sad:-9},tree=0,treeGoal=0,bed=null,hintF=null,friend=0,friendUp=false,big=null;
 
 function animal(g,k,x,y,s,up,t){g.save();g.translate(x,y);g.scale(s,s);
- const col=['#fff','#c77b43','#8a5a44','#6cb84f','#f08a3c'][k],in2=['#ffc0c8','#f6dcb8','#e0b48f','#d8f0b0','#fff'][k],ln='#432a45';
+ const col=['#fff','#c77b43','#8a5a44','#6cb84f','#f08a3c','#a3a9b8','#e3b06a','#a58768','#fff','#fff7e8'][k],in2=['#ffc0c8','#f6dcb8','#e0b48f','#d8f0b0','#fff','#fff','#fff','#f3e3c8','#fff','#f1cdb0'][k],ln='#432a45',dk={7:'#4a372f',8:'#3d3a44'}[k];
  if(!up)g.scale(1.12,.72);else if(!calm)g.translate(0,-Math.abs(Math.sin(t*5))*9);
  ell(g,0,2,26,5,'#0002');
  if(k===1){ell(g,24,-26,13,25,'#a65f30',.4)}if(k===4){ell(g,26,-14,20,9,col,-.6);ell(g,36,-22,8,6,'#fff',-.6)}
- ell(g,0,-17,20,19,col);ell(g,0,-14,12,13,in2);
+ if(k===5){ell(g,27,-16,5,17,col,.5)}if(k===6){ell(g,25,-24,8,13,col,.5)}if(k===7){ell(g,28,-12,18,10,col,-.5);ell(g,38,-19,9,8,dk,-.5)}
+ ell(g,0,-17,20,19,k===8?dk:col);ell(g,0,-14,12,13,k===9?col:in2);
  if(k===0){ell(g,-9,-75,6,20,col,-.12);ell(g,9,-75,6,20,col,.12);ell(g,-9,-74,3,14,in2,-.12);ell(g,9,-74,3,14,in2,.12)}
  else if(k===3){ell(g,-12,-62,9,9,col);ell(g,12,-62,9,9,col)}
- else if(k===4||k===1){g.fillStyle=col;for(const m of[-1,1]){g.beginPath();g.moveTo(m*4,-60);g.lineTo(m*19,-76);g.lineTo(m*21,-50);g.fill()}}
- else{ell(g,-15,-61,8,8,col);ell(g,15,-61,8,8,col)}
- ell(g,0,-46,23,19,col);if(k!==3)ell(g,0,-39,11,8,in2);
+ else if(k===6){}else if(k===9){ell(g,-25,-48,9,5,in2,.3);ell(g,25,-48,9,5,in2,-.3)}
+ else if(k===4||k===1||k===5){g.fillStyle=col;for(const m of[-1,1]){g.beginPath();g.moveTo(m*4,-60);g.lineTo(m*19,-76);g.lineTo(m*21,-50);g.fill()}}
+ else{ell(g,-15,-61,8,8,dk||col);ell(g,15,-61,8,8,dk||col)}
+ ell(g,0,-46,23,19,col);if(k===9){ell(g,0,-43,17,14,in2);for(let i=0;i<7;i++){const a=Math.PI*(1.08+i*.14);ell(g,Math.cos(a)*18,-47+Math.sin(a)*15,7.5,7.5,col)}}else if(k!==3)ell(g,0,-39,11,8,in2);
+ if(k===6){ell(g,-22,-50,7,14,'#a86c38',.25);ell(g,22,-50,7,14,'#a86c38',-.25)}if(dk){ell(g,-10,-48,6,8,dk,.5);ell(g,10,-48,6,8,dk,-.5)}
  g.strokeStyle=ln;g.lineWidth=2.4;g.lineCap='round';
  const ey=k===3?-61:-49,ex=k===3?12:10;
- for(const m of[-1,1]){if(up)ell(g,m*ex,ey,3,3.8,ln);else{g.beginPath();g.arc(m*ex,ey-1,4,.2,2.9);g.stroke()}}
+ for(const m of[-1,1]){if(up){ell(g,m*ex,ey,3,3.8,dk?'#fff':ln);if(dk)ell(g,m*ex,ey,2,2.8,'#1d1420')}else{if(dk)g.strokeStyle='#fff';g.beginPath();g.arc(m*ex,ey-1,4,.2,2.9);g.stroke();g.strokeStyle=ln}}
  if(k!==3)ell(g,0,-43,3.4,2.4,ln);g.beginPath();g.arc(0,-40,5,.3,2.8);g.stroke();
  ell(g,-16,-41,4,2.6,'#ff8f8f99');ell(g,16,-41,4,2.6,'#ff8f8f99');
  g.restore()}
@@ -75,12 +78,12 @@ function draw(){
   if(q<=0){ell(c,p.x,p.y,3.4*p.s,5*p.s,'#6f8159');ell(c,p.x,p.y-3*p.s,2.4*p.s,3*p.s,'#c9a3ac')}
   else{const s=30*p.s*q;c.drawImage(flowerImg[f.c],p.x-s/2,p.y-s*.7,s,s)}}
  const as=cl(H/470,.45,1.25),met=Object.keys(save.met).map(Number);
- met.forEach((k,i)=>{if(k!==friend||S.on===false){const p=pos([.1,.28,.72,.9,.62][i],.5);animal(c,k,p.x,p.y,as*.75,(S.streak>i)||S.done||!S.on,now+i*.4)}});
+ met.filter(k=>k!==friend||S.on===false).slice(-7).forEach((k,i)=>{{const p=pos([.07,.24,.76,.93,.62,.40,.16][i],i>4?.32:.5);animal(c,k,p.x,p.y,as*.75,(S.streak>i)||S.done||!S.on,now+i*.4)}});
  if(S.on){const p=pos(.68,.18);animal(c,friend,W/2+cl(H/430,.5,1.5)*92,p.y+8,as*.9,friendUp,now)}
  // 花だん
  if(S.on&&!S.done){const s=sp(),t=bedTop();c.fillStyle='#8a5b48';c.beginPath();c.roundRect(W/2-5.55*s,t,11.1*s,2.25*s,s*.4);c.fill();
   for(let i=0;i<20;i++){const p=slot(i);ell(c,p.x,p.y,s*.33,s*.3,'#6e4437')}
-  if(hintF){const k=Math.min(hintF.f.length-1,Math.floor((now-hintF.t)/1.3));hintF.f[k].forEach((v,i)=>{const p=slot(i);if(v===1)ell(c,p.x,p.y,s*.32,s*.32,'#ff9db3');if(v===2)ell(c,p.x,p.y,s*.32,s*.32,'#ffd447');if(v===3){c.strokeStyle='#fff9';c.lineWidth=2;c.setLineDash([4,4]);c.beginPath();c.arc(p.x,p.y,s*.3,0,7);c.stroke();c.setLineDash([])}})}
+  if(hintF){const k=Math.min(hintF.f.length-1,Math.floor((now-hintF.t)/hintF.d));hintF.f[k].forEach((v,i)=>{const p=slot(i);if(v===1)ell(c,p.x,p.y,s*.32,s*.32,'#ff9db3');if(v===2)ell(c,p.x,p.y,s*.32,s*.32,'#ffd447');if(v===3){c.strokeStyle='#fff9';c.lineWidth=2;c.setLineDash([4,4]);c.beginPath();c.arc(p.x,p.y,s*.3,0,7);c.stroke();c.setLineDash([])}})}
   if(bed)bed.forEach((b,i)=>{const p=slot(i);
    if(b.fly!==undefined&&now<b.fly)butterfly(p.x,p.y,s,'#ffe27a');
    else if(b.out){const k=now-b.fly;if(k<1.4)butterfly(p.x+k*W*.35,p.y-k*k*H*.5,s,'#ffe27a')}
@@ -99,7 +102,7 @@ V.layout=(w,h,v,dpr)=>{vis=v;W=v.w;H=v.h;D=dpr;cv.width=w*D;cv.height=h*D};
 const clear=()=>{jobs=[];bed=hintF=big=null;rain=-1};
 V.title=()=>{clear();S={on:false,streak:0};seedField();fl.forEach((f,i)=>{if(i%2)f.t=0});treeGoal=.6;save.met=V.metMap||{}};
 V.round=({friend:f,restore})=>{clear();friend=f;friendUp=false;S={on:true,done:false,streak:0};seedField();tree=treeGoal=0;bright=0;V.p=0;if(restore)burst(restore.p*400|0,.5,0)};
-V.progress=(i,n,streak)=>{V.p=i/n;treeGoal=i/n*.45;S.streak=streak};V.clearBed=()=>{bed=hintF=null};V.hint=f=>{bed=null;hintF={f,t:now}};V.sad=()=>{bird.sad=now};
+V.progress=(i,n,streak)=>{V.p=i/n;treeGoal=i/n*.45;S.streak=streak};V.clearBed=()=>{bed=hintF=null};V.hint=(f,d=1.3)=>{bed=null;hintF={f,d,t:now}};V.sad=()=>{bird.sad=now};
 function burst(n,x,delay){fl.filter(f=>f.t<0).map(f=>({f,r:Math.hypot(f.u-x,(f.d-.5)*.6)})).sort((a,b)=>a.r-b.r).slice(0,n).forEach(({f,r})=>f.t=now+(calm?0:delay+r*1.3))}
 V.answer=({ans,sub,t0,gap,e,power,fast,rank=1})=>{bird.r=rank;hintF=null;const x=.25+Math.random()*.6;bird.t=now;bird.tx=x;bed=Array.from({length:ans+sub},(_,i)=>i<ans?{t:now+t0+i*gap,c:i%10<5?0:2,fly:sub?now+t0+i*gap:undefined}:{out:true,fly:now+.5+(i-ans)*.05});later(e,()=>{burst(20+power*40|0,x,0);if(fast)rain=0})};
 V.sun=()=>{burst(90,.5,0);rain=0};V.rainbow=()=>{rain=0};V.finale=()=>{S.done=true;bed=null;V.p=1;treeGoal=1;burst(999,.5,.2);rain=0;friendUp=true};
